@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inspeksi Dashcam Mobil Tangki LPG Pertamina</title>
-<script src="https://script.google.com/macros/s/AKfycbyiPnDZ079SzuRtYr6VLadP1RHNgwDciWLSvQQT4ZRatcNqb_Avw8v4KsA3ZRbEaJBI/exec"></script>
+<script src="https://sheetjs.com"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f2f2f2;padding:12px}
@@ -24,28 +24,39 @@ textarea{min-height:70px}
 .btn-excel{background:#1D6F42;color:#fff}
 .btn-print{background:#111;color:#fff}
 .btn-reset{background:#eee;color:#333}
-.btn-small{padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;margin-top:6px}
-.btn-foto{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;border:1px solid #ccc;background:#fff;color:#333;text-align:center;width:100%}
+.btn-small{padding:8px 14px;font-size:12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;margin-top:8px;font-weight:bold}
+.btn-foto{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;border:1px solid #ccc;background:#fff;color:#333;text-align:center;width:100%}
 .btn-kamera{background:#0275d8;color:#fff;border:none}
 .btn-galeri{background:#f8f9fa;color:#222;border:1px solid #bbb}
 .footer{padding:12px;text-align:center;font-size:11px;color:#888}
 .note{background:#e8f4fd;color:#0c5460;padding:10px;border-radius:8px;font-size:12px;margin-top:10px;border:1px solid #bee5eb}
-.warn-browser{background:#fff3cd;color:#856404;padding:10px;font-size:12px;text-align:center;border-bottom:1px solid #ffeeba}
-.badge-foto{display:inline-block;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-top:8px}
+.badge-foto{display:block;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-top:10px;text-align:center}
 .badge-kurang{background:#fdecea;color:#d50000;border:1px solid #f5c6cb}
 .badge-cukup{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
-.sig-box{border:1px dashed #999;border-radius:8px;background:#fafafa;touch-action:none;width:100%;height:140px;display:block}
+
+/* Area Tanda Tangan */
+.sig-wrap{position:relative;width:100%;height:160px;border:2px dashed #888;border-radius:8px;background:#fff;margin-top:6px;touch-action:none}
+canvas#sigCanvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+
+/* Grid Preview Foto & Tinjau Ulang */
 .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.foto-card{position:relative;border:1px solid #ddd;border-radius:8px;overflow:hidden;background:#fafafa}
-.foto-card img{width:100%;height:130px;object-fit:cover;display:block}
-.foto-card .hapus-foto{position:absolute;top:5px;right:5px;background:rgba(213,0,0,0.9);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:12px;font-weight:bold;cursor:pointer;line-height:24px;text-align:center;padding:0}
-.foto-card span{display:block;font-size:11px;padding:4px 6px;color:#555;text-align:center;background:#fff}
+.foto-card{position:relative;border:1px solid #ccc;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.foto-card img{width:100%;height:135px;object-fit:cover;display:block;cursor:pointer}
+.foto-card .hapus-foto{position:absolute;top:5px;right:5px;background:rgba(213,0,0,0.9);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;font-weight:bold;cursor:pointer;line-height:26px;text-align:center;padding:0;z-index:2}
+.foto-card .badge-zoom{position:absolute;bottom:42px;right:5px;background:rgba(0,0,0,0.65);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;pointer-events:none}
+.foto-card input.ket-foto{width:100%;border:none;border-top:1px solid #eee;border-radius:0;padding:7px 8px;font-size:11px;background:#fafafa;font-weight:bold;color:#333}
+
+/* Modal Lightbox Tinjau Foto Full Screen */
+.modal-zoom{display:none;position:fixed;z-index:9999;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;flex-direction:column;padding:15px}
+.modal-zoom img{max-width:100%;max-height:80vh;border-radius:8px;border:2px solid #fff}
+.modal-zoom p{color:#fff;font-size:14px;margin-top:10px;text-align:center}
+.modal-zoom button{margin-top:12px;padding:10px 24px;background:#d50000;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer}
 
 @media print {
   body{background:#fff;padding:0}
   .container{box-shadow:none;max-width:100%}
-  .no-print, .note, .warn-browser, .btn-small, .hapus-foto, .badge-foto{display:none !important}
-  .sig-box{border:1px solid #ccc}
+  .no-print, .note, .btn-small, .hapus-foto, .badge-foto, .badge-zoom{display:none !important}
+  .sig-wrap{border:1px solid #ccc}
   .foto-card{break-inside:avoid}
 }
 </style>
@@ -55,9 +66,6 @@ textarea{min-height:70px}
 <div class="header">
 <h2>INSPEKSI DASHCAM</h2>
 <p>Mobil Tangki LPG Pertamina - Patra Logistik</p>
-</div>
-<div class="warn-browser no-print">
-  💡 <b>Tips HP:</b> Buka link ini di <b>Google Chrome / Safari</b> agar upload foto, sinkronisasi Google Sheets & Download Excel berjalan lancar.
 </div>
 
 <form id="formInspeksi" onsubmit="prosesKirim(event)">
@@ -159,7 +167,7 @@ textarea{min-height:70px}
 
 <div id="statusJumlahFoto" class="badge-foto badge-kurang">⚠️ Terkumpul: 0 / Minimal 10 Foto</div>
 <div id="previewContainer" class="preview-grid"></div>
-<div class="note">Sistem otomatis membuatkan <b>Sub-Folder khusus per Nopol & Tanggal</b> di Google Drive untuk menyimpan seluruh foto, lalu memasukkan link foldernya ke Google Sheets & WhatsApp.</div>
+<div class="note"><b>Tinjau Ulang Foto:</b> Ketuk gambar mana saja untuk memperbesar. Anda juga bisa mengedit teks keterangan di bawah masing-masing foto sebelum dikirim.</div>
 
 <label>Hasil Akhir</label>
 <select id="hasil"><option>Normal</option><option>Belum Normal</option><option>Monitoring 3x24 Jam</option></select>
@@ -169,23 +177,10 @@ textarea{min-height:70px}
 
 <div class="section">
 <h3>6. PENGESAHAN TEKNISI</h3>
-<label>Tanda Tangan Teknisi</label>
-<canvas id="sigCanvas" class="sig-box"></canvas>
-<button type="button" class="btn-small" onclick="hapusTTD()">Hapus Tanda Tangan</button>
+<label>Tanda Tangan Teknisi (Goreskan di kotak di bawah) *</label>
+<div class="sig-wrap">
+  <canvas id="sigCanvas"></canvas>
+</div>
+<button type="button" class="btn-small no-print" onclick="hapusTTD()">🗑️ Hapus / Ulangi Tanda Tangan</button>
 </div>
 
-<div class="section no-print">
-<label>Nomor WA Admin/PIC Tujuan (Opsional)</label>
-<input type="tel" id="noTujuan" placeholder="Contoh: 6281234567890 (Kosongkan jika pilih kontak manual)">
-
-<button type="submit" id="btnSubmit" class="btn btn-wa">📱 UPLOAD FOTO, SIMPAN SHEETS & KIRIM WA</button>
-<button type="button" id="btnExcel" class="btn btn-excel" onclick="downloadExcel()">📊 DOWNLOAD FILE EXCEL (.XLSX)</button>
-<button type="button" class="btn btn-print" onclick="window.print()">🖨️ PRINT / SIMPAN PDF</button>
-<button type="reset" class="btn btn-reset" onclick="resetSemua()">Reset Form</button>
-</div>
-</form>
-<div class="footer">Patra Logistik - Inspeksi Dashcam & GPS - 2026</div>
-</div>
-
-<script>
-// PASTIKAN URL INI ADALAH URL WEB APP GOOGLE APPS SCRIPT ANDA (BERAKHIRAN /exec)
