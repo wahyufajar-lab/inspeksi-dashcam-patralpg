@@ -24,17 +24,24 @@ textarea{min-height:70px}
 .btn-print{background:#111;color:#fff}
 .btn-reset{background:#eee;color:#333}
 .btn-small{padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;margin-top:6px}
+.btn-foto{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;border:1px solid #ccc;background:#fff;color:#333;text-align:center}
+.btn-kamera{background:#0275d8;color:#fff;border:none}
+.btn-galeri{background:#f8f9fa;color:#222;border:1px solid #bbb}
 .footer{padding:12px;text-align:center;font-size:11px;color:#888}
-.note{background:#fff3cd;padding:10px;border-radius:8px;font-size:12px;margin-top:10px}
+.note{background:#e8f4fd;color:#0c5460;padding:10px;border-radius:8px;font-size:12px;margin-top:10px;border:1px solid #bee5eb}
 .sig-box{border:1px dashed #999;border-radius:8px;background:#fafafa;touch-action:none;width:100%;height:140px;display:block}
-.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.preview-grid img{width:100%;height:130px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.foto-card{position:relative;border:1px solid #ddd;border-radius:8px;overflow:hidden;background:#fafafa}
+.foto-card img{width:100%;height:140px;object-fit:cover;display:block}
+.foto-card .hapus-foto{position:absolute;top:5px;right:5px;background:rgba(213,0,0,0.9);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:12px;font-weight:bold;cursor:pointer;line-height:24px;text-align:center;padding:0}
+.foto-card span{display:block;font-size:11px;padding:4px 6px;color:#555;text-align:center;background:#fff}
 
 @media print {
   body{background:#fff;padding:0}
   .container{box-shadow:none;max-width:100%}
-  .no-print, .note, .btn-small, input[type="file"]{display:none}
+  .no-print, .note, .btn-small, .hapus-foto{display:none !important}
   .sig-box{border:1px solid #ccc}
+  .foto-card{break-inside:avoid}
 }
 </style>
 </head>
@@ -133,6 +140,18 @@ textarea{min-height:70px}
 <textarea id="temuan" placeholder="Contoh: Streaming No Video, Device Error..."></textarea>
 <label>Tindakan</label>
 <select id="tindakan"><option>Cek Saja</option><option>Perbaikan Wiring</option><option>Ganti Kamera</option><option>Replace Device</option><option>Monitoring</option></select>
+
+<label>Foto Bukti Tindakan / Dokumentasi</label>
+<div class="grid no-print">
+  <button type="button" class="btn-foto btn-kamera" onclick="document.getElementById('inputKamera').click()">📷 Foto Langsung</button>
+  <button type="button" class="btn-foto btn-galeri" onclick="document.getElementById('inputGaleri').click()">🖼️ Pilih dari Galeri</button>
+</div>
+<input type="file" id="inputKamera" accept="image/*" capture="environment" style="display:none" onchange="tambahFoto(event, 'Kamera')">
+<input type="file" id="inputGaleri" accept="image/*" multiple style="display:none" onchange="tambahFoto(event, 'Galeri')">
+
+<div id="previewContainer" class="preview-grid"></div>
+<div class="note">Foto otomatis tersimpan ke Google Drive & link-nya masuk ke Excel/Sheets saat tombol kirim ditekan. (Maksimal disarankan 4 foto per laporan agar upload cepat).</div>
+
 <label>Hasil Akhir</label>
 <select id="hasil"><option>Normal</option><option>Belum Normal</option><option>Monitoring 3x24 Jam</option></select>
 <label>Catatan Tambahan</label>
@@ -140,12 +159,7 @@ textarea{min-height:70px}
 </div>
 
 <div class="section">
-<h3>6. DOKUMENTASI & PENGESAHAN</h3>
-<label>Foto Dokumentasi (Untuk Lampiran PDF/Print)</label>
-<input type="file" id="fotoInput" accept="image/*" multiple onchange="previewFoto(event)">
-<div id="previewContainer" class="preview-grid"></div>
-<div class="note">Catatan: File foto tidak bisa dikirim otomatis lewat link teks WA. Lampirkan foto secara manual di chat WA setelah teks terkirim.</div>
-
+<h3>6. PENGESAHAN TEKNISI</h3>
 <label>Tanda Tangan Teknisi</label>
 <canvas id="sigCanvas" class="sig-box"></canvas>
 <button type="button" class="btn-small" onclick="hapusTTD()">Hapus Tanda Tangan</button>
@@ -155,7 +169,7 @@ textarea{min-height:70px}
 <label>Nomor WA Admin/PIC Tujuan (Opsional)</label>
 <input type="tel" id="noTujuan" placeholder="Contoh: 6281234567890 (Kosongkan jika pilih kontak manual)">
 
-<button type="submit" id="btnSubmit" class="btn btn-wa">📱 SIMPAN & KIRIM KE WHATSAPP</button>
+<button type="submit" id="btnSubmit" class="btn btn-wa">📱 UPLOAD FOTO, SIMPAN & KIRIM WA</button>
 <button type="button" class="btn btn-excel" onclick="downloadExcel()">📊 DOWNLOAD FILE EXCEL (.CSV)</button>
 <button type="button" class="btn btn-print" onclick="window.print()">🖨️ PRINT / SIMPAN PDF</button>
 <button type="reset" class="btn btn-reset" onclick="resetSemua()">Reset Form</button>
@@ -168,60 +182,23 @@ textarea{min-height:70px}
 // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
 const SCRIPT_URL = "TEMPEL_URL_WEB_APP_ANDA_DI_SINI";
 
+let daftarFoto = [];
+
 function setTanggalHariIni(){
   setTimeout(() => { document.getElementById('tanggal').valueAsDate = new Date(); }, 10);
 }
 
-function previewFoto(event){
-  const container = document.getElementById('previewContainer');
-  container.innerHTML = '';
+function tambahFoto(event, sumber){
   const files = event.target.files;
+  const tindakanSaatIni = document.getElementById('tindakan').value;
+
   for(let i = 0; i < files.length; i++){
     const reader = new FileReader();
     reader.onload = function(e){
-      const img = document.createElement('img');
-      img.src = e.target.result;
-      container.appendChild(img);
-    }
-    reader.readAsDataURL(files[i]);
-  }
-}
-
-const canvas = document.getElementById('sigCanvas');
-const ctx = canvas.getContext('2d');
-let drawing = false;
-
-function resizeCanvas(){
-  const ratio = Math.max(window.devicePixelRatio || 1, 1);
-  canvas.width = canvas.offsetWidth * ratio;
-  canvas.height = canvas.offsetHeight * ratio;
-  ctx.scale(ratio, ratio);
-  ctx.lineWidth = 2;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#000';
-}
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-
-function getPos(e){
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches.clientX : e.clientX;
-  const clientY = e.touches ? e.touches.clientY : e.clientY;
-  return { x: clientX - rect.left, y: clientY - rect.top };
-}
-
-function startDraw(e){ drawing = true; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
-function draw(e){ if(!drawing) return; e.preventDefault(); const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); }
-function stopDraw(){ drawing = false; }
-
-canvas.addEventListener('mousedown', startDraw);
-canvas.addEventListener('mousemove', draw);
-canvas.addEventListener('mouseup', stopDraw);
-canvas.addEventListener('mouseout', stopDraw);
-canvas.addEventListener('touchstart', startDraw, {passive: false});
-canvas.addEventListener('touchmove', draw, {passive: false});
-canvas.addEventListener('touchend', stopDraw);
-
-function hapusTTD(){ ctx.clearRect(0, 0, canvas.width, canvas.height); }
-function resetSemua(){ setTanggalHariIni(); hapusTTD(); document.getElementById('previewContainer').innerHTML = ''; }
-
+      const img = new Image();
+      img.onload = function(){
+        const canvasTmp = document.createElement('canvas');
+        const maxW = 720; // Resolusi optimal untuk upload Drive cepat & jelas
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvasTmp.width = img.width * scale;
+        canvasTmp.height = img.height * scale;
