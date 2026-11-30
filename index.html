@@ -2,8 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inspeksi Dashcam - Patra Logistik</title>
-<script src="https://sheetjs.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f2f2f2;padding:10px}
@@ -23,6 +24,7 @@ textarea{min-height:60px}
 .b-xl{background:#1D6F42;color:#fff}
 .b-pr{background:#111;color:#fff}
 .b-ts{background:#0275d8;color:#fff}
+.b-ts:disabled{background:#8bbfec}
 .b-rs{background:#eee;color:#333}
 .b-sm{padding:8px 14px;font-size:12px;border:1px solid #ccc;background:#fff;border-radius:6px;margin-top:6px;cursor:pointer;font-weight:bold}
 .b-ft{padding:12px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;width:100%}
@@ -147,13 +149,168 @@ canvas#sig{width:100%;height:100%;display:block;touch-action:none;cursor:crossha
 </div>
 
 <script>
+// ====== PENGATURAN ======
+// Tempel URL Web App dari Google Apps Script (berakhiran /exec)
+const GAS_URL = "GANTI_DENGAN_URL_WEB_APP_ANDA";
 const MIN_FOTO = 10;
 const KEY = "patra_gas_v1";
 let fotos = [];
 
 const ids = ['tanggal','supply','nopol','tiket','teknisi','driver','device','sn','streaming','gps','sinyal','ch1','ch2','ch3','ch4','wiring','konektor','sd','audio','temuan','tindakan','hasil','catatan','noTujuan'];
-function saveD(){ let d={}; ids.forEach(i=>{let e=document.getElementById(i); if(e)d[i]=e.value;}); localStorage.setItem(KEY,JSON.stringify(d)); }
+const $ = id => document.getElementById(id);
+
+function saveD(){ let d={}; ids.forEach(i=>{let e=$(i); if(e)d[i]=e.value;}); try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
 function loadD(){
-  try{ let d=JSON.parse(localStorage.getItem(KEY)||'{}'); ids.forEach(i=>{let e=document.getElementById(i); if(e&&d[i])e.value=d[i];}); }catch(e){}
-  if(!document.getElementById('tanggal').value) document.getElementById('tanggal').valueAsDate=new Date();
+  try{ let d=JSON.parse(localStorage.getItem(KEY)||'{}'); ids.forEach(i=>{let e=$(i); if(e&&d[i])e.value=d[i];}); }catch(e){}
+  if(!$('tanggal').value){
+    const n=new Date(), p=x=>String(x).padStart(2,'0');
+    $('tanggal').value=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
+  }
 }
+
+// ====== FOTO ======
+function kompres(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=()=>rej(new Error('Gagal membaca foto'));
+    r.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>rej(new Error('Foto tidak valid'));
+      img.onload=()=>{
+        const M=1000; let w=img.width,h=img.height;
+        if(w>h&&w>M){h=h*M/w;w=M}else if(h>=w&&h>M){w=w*M/h;h=M}
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        res(c.toDataURL('image/jpeg',0.6));
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+async function addFoto(ev){
+  const files=Array.from(ev.target.files||[]);
+  for(const f of files){
+    try{ fotos.push({data:await kompres(f),ket:''}); }catch(e){ alert(e.message); }
+  }
+  ev.target.value='';
+  renderFoto();
+}
+function renderFoto(){
+  const g=$('pGrid'); g.innerHTML='';
+  fotos.forEach((f,i)=>{
+    const card=document.createElement('div'); card.className='f-card';
+    const img=document.createElement('img'); img.src=f.data;
+    img.onclick=()=>{ $('zImg').src=f.data; $('zKet').textContent=f.ket||('Foto '+(i+1)); $('mZoom').style.display='flex'; };
+    const del=document.createElement('button'); del.type='button'; del.className='del'; del.textContent='×';
+    del.onclick=()=>{ fotos.splice(i,1); renderFoto(); };
+    const zm=document.createElement('span'); zm.className='zm'; zm.textContent='🔍 '+(i+1);
+    const inp=document.createElement('input'); inp.type='text'; inp.placeholder='Keterangan foto '+(i+1); inp.value=f.ket;
+    inp.oninput=()=>{ f.ket=inp.value; };
+    card.append(img,del,zm,inp); g.appendChild(card);
+  });
+  const b=$('bdgFoto'), ok=fotos.length>=MIN_FOTO;
+  b.className='bdg '+(ok?'bdg-ok':'bdg-no');
+  b.textContent=(ok?'✅':'⚠️')+' Terkumpul: '+fotos.length+' / Minimal '+MIN_FOTO+' Foto';
+}
+
+// ====== TANDA TANGAN ======
+const cv=$('sig'), ctx=cv.getContext('2d');
+let drawing=false, signed=false;
+function sizeSig(){
+  const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  cv.width=r.width*dpr; cv.height=r.height*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#000';
+  signed=false;
+}
+function pos(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+cv.addEventListener('pointermove',e=>{ if(!drawing)return; e.preventDefault(); const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); signed=true; });
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false;}));
+function clearSig(){ ctx.clearRect(0,0,cv.width,cv.height); signed=false; }
+
+// ====== DATA ======
+function ambilData(){
+  const d={}; ids.forEach(i=>d[i]=$(i).value.trim());
+  return d;
+}
+function rowHeaders(){
+  return ['Tanggal','Supply Point','Nopol','No. Tiket','Teknisi','Driver','Tipe Device','Serial Number','Streaming CMS','GPS','Jaringan','CH1 Depan','CH2 Kabin','CH3 Kiri','CH4 Kanan','Power & Wiring','Konektor Video','SD Card','Audio','Temuan','Tindakan','Hasil Akhir','Catatan','Jumlah Foto'];
+}
+function rowValues(d){
+  return [d.tanggal,d.supply,d.nopol,d.tiket,d.teknisi,d.driver,d.device,d.sn,d.streaming,d.gps,d.sinyal,d.ch1,d.ch2,d.ch3,d.ch4,d.wiring,d.konektor,d.sd,d.audio,d.temuan,d.tindakan,d.hasil,d.catatan,fotos.length];
+}
+function teksWA(d){
+  return `*INSPEKSI DASHCAM - PATRA LOGISTIK*\n`+
+  `Tanggal: ${d.tanggal}\nSupply Point: ${d.supply}\nNopol: ${d.nopol}\nNo. Tiket: ${d.tiket||'-'}\n`+
+  `Teknisi: ${d.teknisi}\nDriver: ${d.driver||'-'}\nDevice: ${d.device} (SN: ${d.sn||'-'})\n\n`+
+  `Streaming: ${d.streaming}\nGPS: ${d.gps}\nJaringan: ${d.sinyal}\n`+
+  `CH1: ${d.ch1} | CH2: ${d.ch2} | CH3: ${d.ch3} | CH4: ${d.ch4}\n`+
+  `Wiring: ${d.wiring} | Konektor: ${d.konektor} | SD: ${d.sd} | Audio: ${d.audio}\n\n`+
+  `Temuan: ${d.temuan||'-'}\nTindakan: ${d.tindakan}\n*Hasil Akhir: ${d.hasil}*\nCatatan: ${d.catatan||'-'}\nFoto: ${fotos.length}`;
+}
+function noWA(n){
+  n=(n||'').replace(/\D/g,'');
+  if(n.startsWith('0'))n='62'+n.slice(1);
+  return n;
+}
+function gasSiap(){ return GAS_URL && GAS_URL.startsWith('https://script.google.com/'); }
+
+async function postGAS(payload){
+  // text/plain agar tidak memicu preflight CORS (Apps Script tidak mendukung OPTIONS)
+  const r=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(payload)});
+  const t=await r.text();
+  try{return JSON.parse(t);}catch(e){throw new Error('Respons bukan JSON. Cek deployment Apps Script (akses harus "Anyone").');}
+}
+
+async function tesSheets(){
+  if(!gasSiap()){ alert('GAS_URL belum diisi di index.html.'); return; }
+  const b=$('btnTes'); b.disabled=true; b.textContent='Menguji...';
+  try{
+    const r=await postGAS({test:true});
+    alert(r.ok?'✅ Koneksi ke Google Sheets berhasil.':'❌ Gagal: '+(r.msg||'tidak diketahui'));
+  }catch(e){ alert('❌ Gagal terhubung: '+e.message); }
+  b.disabled=false; b.textContent='🧪 TES KONEKSI SPREADSHEET';
+}
+
+async function kirimData(ev){
+  ev.preventDefault();
+  if(fotos.length<MIN_FOTO){ alert('Foto minimal '+MIN_FOTO+'. Saat ini baru '+fotos.length+'.'); return; }
+  if(!signed){ alert('Tanda tangan teknisi wajib diisi.'); return; }
+  if(!gasSiap()){ alert('GAS_URL belum diisi di index.html.'); return; }
+  const d=ambilData(), b=$('btnKirim');
+  b.disabled=true; b.textContent='Menyimpan... mohon tunggu';
+  try{
+    const r=await postGAS({...d,fotos:fotos,ttd:cv.toDataURL('image/png')});
+    if(!r.ok) throw new Error(r.msg||'Gagal menyimpan');
+    alert('✅ Data berhasil disimpan ke Google Sheets.');
+    const url='https://wa.me/'+noWA(d.noTujuan)+'?text='+encodeURIComponent(teksWA(d)+(r.folder?'\n\nFoto: '+r.folder:''));
+    if(!window.open(url,'_blank')) location.href=url;
+  }catch(e){
+    alert('❌ Gagal menyimpan: '+e.message);
+  }
+  b.disabled=false; b.textContent='📱 SIMPAN KE GOOGLE SHEETS & KIRIM WA';
+}
+
+function unduhExcel(){
+  if(typeof XLSX==='undefined'){ alert('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
+  const d=ambilData();
+  const ws=XLSX.utils.aoa_to_sheet([rowHeaders(),rowValues(d)]);
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Inspeksi');
+  XLSX.writeFile(wb,'Inspeksi_'+(d.nopol||'unit').replace(/\s+/g,'_')+'_'+d.tanggal+'.xlsx');
+}
+
+function resetForm(){
+  if(!confirm('Reset semua isian, foto, dan tanda tangan?'))return;
+  try{localStorage.removeItem(KEY);}catch(e){}
+  $('frm').reset(); fotos=[]; renderFoto(); clearSig(); loadD();
+}
+
+// ====== INIT ======
+ids.forEach(i=>{ const e=$(i); if(e){ e.addEventListener('input',saveD); e.addEventListener('change',saveD); } });
+window.addEventListener('resize',()=>{ if(!signed) sizeSig(); });
+loadD(); sizeSig(); renderFoto();
+</script>
+</body>
+</html>
