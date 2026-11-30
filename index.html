@@ -131,9 +131,7 @@ canvas#sig{width:100%;height:100%;display:block;touch-action:none;cursor:crossha
 
 <div class="sec no-print">
 <h3>7. KIRIM & EKSPOR</h3>
-<label>No. WA Admin/PIC Tujuan (Opsional)</label>
-<input type="tel" id="noTujuan" placeholder="6281234567890">
-<button type="submit" id="btnKirim" class="btn b-wa">📱 SIMPAN KE GOOGLE SHEETS & KIRIM WA</button>
+<button type="submit" id="btnKirim" class="btn b-wa">💾 SIMPAN KE GOOGLE SHEETS</button>
 <button type="button" class="btn b-xl" onclick="unduhExcel()">📊 DOWNLOAD EXCEL (.XLSX)</button>
 <button type="button" class="btn b-pr" onclick="window.print()">🖨️ PRINT / SIMPAN PDF</button>
 <button type="button" id="btnTes" class="btn b-ts" onclick="tesSheets()">🧪 TES KONEKSI SPREADSHEET</button>
@@ -151,12 +149,12 @@ canvas#sig{width:100%;height:100%;display:block;touch-action:none;cursor:crossha
 <script>
 // ====== PENGATURAN ======
 // Tempel URL Web App dari Google Apps Script (berakhiran /exec)
-const GAS_URL = "https://script.google.com/macros/s/AKfycbyiPnDZ079SzuRtYr6VLadP1RHNgwDciWLSvQQT4ZRatcNqb_Avw8v4KsA3ZRbEaJBI/exec";
+const GAS_URL = "GANTI_DENGAN_URL_WEB_APP_ANDA";
 const MIN_FOTO = 10;
 const KEY = "patra_gas_v1";
 let fotos = [];
 
-const ids = ['tanggal','supply','nopol','tiket','teknisi','driver','device','sn','streaming','gps','sinyal','ch1','ch2','ch3','ch4','wiring','konektor','sd','audio','temuan','tindakan','hasil','catatan','noTujuan'];
+const ids = ['tanggal','supply','nopol','tiket','teknisi','driver','device','sn','streaming','gps','sinyal','ch1','ch2','ch3','ch4','wiring','konektor','sd','audio','temuan','tindakan','hasil','catatan'];
 const $ = id => document.getElementById(id);
 
 function saveD(){ let d={}; ids.forEach(i=>{let e=$(i); if(e)d[i]=e.value;}); try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
@@ -241,20 +239,6 @@ function rowHeaders(){
 function rowValues(d){
   return [d.tanggal,d.supply,d.nopol,d.tiket,d.teknisi,d.driver,d.device,d.sn,d.streaming,d.gps,d.sinyal,d.ch1,d.ch2,d.ch3,d.ch4,d.wiring,d.konektor,d.sd,d.audio,d.temuan,d.tindakan,d.hasil,d.catatan,fotos.length];
 }
-function teksWA(d){
-  return `*INSPEKSI DASHCAM - PATRA LOGISTIK*\n`+
-  `Tanggal: ${d.tanggal}\nSupply Point: ${d.supply}\nNopol: ${d.nopol}\nNo. Tiket: ${d.tiket||'-'}\n`+
-  `Teknisi: ${d.teknisi}\nDriver: ${d.driver||'-'}\nDevice: ${d.device} (SN: ${d.sn||'-'})\n\n`+
-  `Streaming: ${d.streaming}\nGPS: ${d.gps}\nJaringan: ${d.sinyal}\n`+
-  `CH1: ${d.ch1} | CH2: ${d.ch2} | CH3: ${d.ch3} | CH4: ${d.ch4}\n`+
-  `Wiring: ${d.wiring} | Konektor: ${d.konektor} | SD: ${d.sd} | Audio: ${d.audio}\n\n`+
-  `Temuan: ${d.temuan||'-'}\nTindakan: ${d.tindakan}\n*Hasil Akhir: ${d.hasil}*\nCatatan: ${d.catatan||'-'}\nFoto: ${fotos.length}`;
-}
-function noWA(n){
-  n=(n||'').replace(/\D/g,'');
-  if(n.startsWith('0'))n='62'+n.slice(1);
-  return n;
-}
 function gasSiap(){ return GAS_URL && GAS_URL.startsWith('https://script.google.com/'); }
 
 async function postGAS(payload){
@@ -284,13 +268,11 @@ async function kirimData(ev){
   try{
     const r=await postGAS({...d,fotos:fotos,ttd:cv.toDataURL('image/png')});
     if(!r.ok) throw new Error(r.msg||'Gagal menyimpan');
-    alert('✅ Data berhasil disimpan ke Google Sheets.');
-    const url='https://wa.me/'+noWA(d.noTujuan)+'?text='+encodeURIComponent(teksWA(d)+(r.pdf?'\n\nPDF Foto: '+r.pdf:''));
-    if(!window.open(url,'_blank')) location.href=url;
+    if(confirm('✅ Data berhasil disimpan ke Google Sheets.\n\nBuka PDF foto sekarang?') && r.pdf) window.open(r.pdf,'_blank');
   }catch(e){
     alert('❌ Gagal menyimpan: '+e.message);
   }
-  b.disabled=false; b.textContent='📱 SIMPAN KE GOOGLE SHEETS & KIRIM WA';
+  b.disabled=false; b.textContent='💾 SIMPAN KE GOOGLE SHEETS';
 }
 
 function unduhExcel(){
