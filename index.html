@@ -3,192 +3,161 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inspeksi Dashcam Mobil Tangki LPG Pertamina</title>
+<title>Inspeksi Dashcam - Patra Logistik</title>
 <script src="https://sheetjs.com"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f2f2f2;padding:12px}
-.container{max-width:600px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1)}
-.header{background:#d50000;color:#fff;padding:18px;text-align:center}
-.header h2{margin:0;font-size:18px}
-.header p{margin:6px 0 0;font-size:13px;opacity:.9}
-.section{padding:16px;border-bottom:1px solid #eee}
-.section h3{margin:0 0 12px;color:#d50000;font-size:15px;border-left:4px solid #d50000;padding-left:8px}
-label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:14px;background:#fafafa}
-textarea{min-height:70px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:10px;display:block;text-align:center}
-.btn-wa{background:#25D366;color:#fff}
-.btn-wa:disabled{background:#9be3b5;cursor:not-allowed}
-.btn-excel{background:#1D6F42;color:#fff}
-.btn-print{background:#111;color:#fff}
-.btn-reset{background:#eee;color:#333}
-.btn-small{padding:8px 14px;font-size:12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;margin-top:8px;font-weight:bold}
-.btn-foto{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;border:1px solid #ccc;background:#fff;color:#333;text-align:center;width:100%}
-.btn-kamera{background:#0275d8;color:#fff;border:none}
-.btn-galeri{background:#f8f9fa;color:#222;border:1px solid #bbb}
-.footer{padding:12px;text-align:center;font-size:11px;color:#888}
-.note{background:#e8f4fd;color:#0c5460;padding:10px;border-radius:8px;font-size:12px;margin-top:10px;border:1px solid #bee5eb}
-.badge-foto{display:block;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-top:10px;text-align:center}
-.badge-kurang{background:#fdecea;color:#d50000;border:1px solid #f5c6cb}
-.badge-cukup{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
-
-/* Area Tanda Tangan */
-.sig-wrap{position:relative;width:100%;height:160px;border:2px dashed #888;border-radius:8px;background:#fff;margin-top:6px;touch-action:none}
-canvas#sigCanvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
-
-/* Grid Preview Foto & Tinjau Ulang */
-.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.foto-card{position:relative;border:1px solid #ccc;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.foto-card img{width:100%;height:135px;object-fit:cover;display:block;cursor:pointer}
-.foto-card .hapus-foto{position:absolute;top:5px;right:5px;background:rgba(213,0,0,0.9);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;font-weight:bold;cursor:pointer;line-height:26px;text-align:center;padding:0;z-index:2}
-.foto-card .badge-zoom{position:absolute;bottom:42px;right:5px;background:rgba(0,0,0,0.65);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;pointer-events:none}
-.foto-card input.ket-foto{width:100%;border:none;border-top:1px solid #eee;border-radius:0;padding:7px 8px;font-size:11px;background:#fafafa;font-weight:bold;color:#333}
-
-/* Modal Lightbox Tinjau Foto Full Screen */
-.modal-zoom{display:none;position:fixed;z-index:9999;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;flex-direction:column;padding:15px}
-.modal-zoom img{max-width:100%;max-height:80vh;border-radius:8px;border:2px solid #fff}
-.modal-zoom p{color:#fff;font-size:14px;margin-top:10px;text-align:center}
-.modal-zoom button{margin-top:12px;padding:10px 24px;background:#d50000;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer}
-
-@media print {
-  body{background:#fff;padding:0}
-  .container{box-shadow:none;max-width:100%}
-  .no-print, .note, .btn-small, .hapus-foto, .badge-foto, .badge-zoom{display:none !important}
-  .sig-wrap{border:1px solid #ccc}
-  .foto-card{break-inside:avoid}
-}
+body{margin:0;background:#f2f2f2;padding:10px}
+.box{max-width:600px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.hd{background:#d50000;color:#fff;padding:16px;text-align:center}
+.hd h2{margin:0;font-size:18px}
+.hd p{margin:4px 0 0;font-size:12px;opacity:.9}
+.sec{padding:14px;border-bottom:1px solid #eee}
+.sec h3{margin:0 0 10px;color:#d50000;font-size:14px;border-left:4px solid #d50000;padding-left:8px}
+label{display:block;font-size:12px;font-weight:bold;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px;background:#fafafa}
+textarea{min-height:60px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px;display:block;text-align:center}
+.b-wa{background:#25D366;color:#fff}
+.b-wa:disabled{background:#9be3b5}
+.b-xl{background:#1D6F42;color:#fff}
+.b-pr{background:#111;color:#fff}
+.b-ts{background:#0275d8;color:#fff}
+.b-rs{background:#eee;color:#333}
+.b-sm{padding:7px 12px;font-size:12px;border:1px solid #ccc;background:#fff;border-radius:6px;margin-top:6px;cursor:pointer}
+.b-ft{padding:11px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;width:100%}
+.b-cam{background:#0275d8;color:#fff;border:none}
+.b-gal{background:#f8f9fa;color:#222;border:1px solid #bbb}
+.bdg{padding:8px;border-radius:6px;font-size:12px;font-weight:bold;margin-top:8px;text-align:center}
+.bdg-no{background:#fdecea;color:#d50000;border:1px solid #f5c6cb}
+.bdg-ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+.sig-wrap{width:100%;height:150px;border:2px dashed #888;border-radius:8px;background:#fff;margin-top:5px;touch-action:none}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.f-card{position:relative;border:1px solid #ccc;border-radius:8px;overflow:hidden;background:#fff}
+.f-card img{width:100%;height:125px;object-fit:cover;display:block;cursor:pointer}
+.f-card button{position:absolute;top:4px;right:4px;background:#d50000;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer}
+.f-card input{border:none;border-top:1px solid #eee;border-radius:0;padding:6px;font-size:11px;font-weight:bold}
+.modal{display:none;position:fixed;z-index:999;inset:0;background:rgba(0,0,0,.9);align-items:center;justify-content:center;flex-direction:column;padding:15px}
+.modal img{max-width:100%;max-height:80vh;border-radius:8px}
+.modal p{color:#fff;font-size:13px;margin:8px 0}
+.modal button{padding:9px 20px;background:#d50000;color:#fff;border:none;border-radius:8px;font-weight:bold}
+.ft{padding:12px;text-align:center;font-size:11px;color:#888}
+@media print{.no-print,.bdg,.f-card button{display:none!important}body{background:#fff;padding:0}.box{box-shadow:none}}
 </style>
 </head>
 <body>
-<div class="container">
-<div class="header">
-<h2>INSPEKSI DASHCAM</h2>
-<p>Mobil Tangki LPG Pertamina - Patra Logistik</p>
-</div>
+<div class="box">
+<div class="hd"><h2>INSPEKSI DASHCAM</h2><p>Mobil Tangki LPG Pertamina - Patra Logistik</p></div>
+<form id="frm" onsubmit="kirimData(event)">
 
-<form id="formInspeksi" onsubmit="prosesKirim(event)">
-<div class="section">
+<div class="sec">
 <h3>1. DATA UNIT</h3>
-<label>Tanggal Pengecekan *</label>
-<input type="date" id="tanggal" required>
-
+<label>Tanggal Pengecekan *</label><input type="date" id="tanggal" required>
 <label>Supply Point *</label>
 <select id="supply" required>
-  <option value="">Pilih Supply Point</option>
-  <option>TLPG IT CILACAP</option>
-  <option>TLPG OPSICO</option>
-  <option>TLPG PEL</option>
-  <option>TLPG HEM REMBANG</option>
-  <option>TLPG TJ PERAK</option>
-  <option>TLPG MEM GRESIK</option>
-  <option>TLPG TJ WANGI</option>
-  <option>TLPG MANGGIS</option>
-  <option>TLPG LOMBOK</option>
-  <option>TLPG BIMA</option>
-  <option>Lainnya</option>
+<option value="">Pilih Supply Point</option>
+<option>TLPG IT CILACAP</option><option>TLPG OPSICO</option><option>TLPG PEL</option>
+<option>TLPG HEM REMBANG</option><option>TLPG TJ PERAK</option><option>TLPG MEM GRESIK</option>
+<option>TLPG TJ WANGI</option><option>TLPG MANGGIS</option><option>TLPG LOMBOK</option>
+<option>TLPG BIMA</option><option>Lainnya</option>
 </select>
-
 <div class="grid">
-<div><label>Nopol Unit *</label><input type="text" id="nopol" placeholder="Contoh: G 9125 CB" required></div>
+<div><label>Nopol Unit *</label><input type="text" id="nopol" placeholder="G 9125 CB" required></div>
 <div><label>No. Tiket</label><input type="text" id="tiket" placeholder="106452"></div>
 </div>
 <div class="grid">
 <div><label>Nama Teknisi *</label><input type="text" id="teknisi" required></div>
 <div><label>Nama Driver</label><input type="text" id="driver"></div>
 </div>
-
 <label>Tipe Device *</label>
 <select id="device" required>
-  <option value="">Pilih Tipe Device</option>
-  <option>BSJ EH03T</option>
-  <option>BSJ EH03T-V2</option>
-  <option>BSJ MDVR ED02R-V2</option>
-  <option>BSJ MDVR ED08R</option>
-  <option>BSJ MDVR ED08R-V2</option>
-  <option>Teltonika FMB125</option>
-  <option>Teltonika FMB130</option>
-  <option>Lainnya</option>
+<option value="">Pilih Tipe Device</option>
+<option>BSJ EH03T</option><option>BSJ EH03T-V2</option><option>BSJ MDVR ED02R-V2</option>
+<option>BSJ MDVR ED08R</option><option>BSJ MDVR ED08R-V2</option>
+<option>Teltonika FMB125</option><option>Teltonika FMB130</option><option>Lainnya</option>
 </select>
-
-<label>Serial Number Device</label>
-<input type="text" id="sn" placeholder="SN Device">
+<label>Serial Number Device</label><input type="text" id="sn" placeholder="SN Device">
 </div>
 
-<div class="section">
-<h3>2. HASIL CEK STREAMING & GPS</h3>
-<label>Status Streaming di CMS</label>
-<select id="streaming"><option>Normal</option><option>No Video</option><option>Offline</option></select>
-<label>GPS</label>
-<select id="gps"><option>Akurat</option><option>Tidak Akurat</option><option>Offline</option></select>
-<label>Kualitas Jaringan</label>
-<select id="sinyal"><option>Sinyal Kuat</option><option>Lemah</option><option>Tidak Ada</option></select>
+<div class="sec">
+<h3>2. STREAMING & GPS</h3>
+<label>Streaming CMS</label><select id="streaming"><option>Normal</option><option>No Video</option><option>Offline</option></select>
+<label>GPS</label><select id="gps"><option>Akurat</option><option>Tidak Akurat</option><option>Offline</option></select>
+<label>Jaringan</label><select id="sinyal"><option>Sinyal Kuat</option><option>Lemah</option><option>Tidak Ada</option></select>
 </div>
 
-<div class="section">
-<h3>3. CEK KAMERA PER CHANNEL</h3>
-<label>Kamera Depan - CH1</label>
-<select id="ch1"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
-<label>Kamera Kabin / Driver - CH2</label>
-<select id="ch2"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
-<label>Kamera Kiri - CH3</label>
-<select id="ch3"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
-<label>Kamera Kanan - CH4</label>
-<select id="ch4"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
+<div class="sec">
+<h3>3. CEK KAMERA (CH1 - CH4)</h3>
+<label>CH1 Depan</label><select id="ch1"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
+<label>CH2 Kabin</label><select id="ch2"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
+<label>CH3 Kiri</label><select id="ch3"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
+<label>CH4 Kanan</label><select id="ch4"><option>Normal</option><option>No Video</option><option>Buram</option><option>Miring</option><option>Terhalang</option></select>
 </div>
 
-<div class="section">
+<div class="sec">
 <h3>4. CEK FISIK & INSTALASI</h3>
-<label>Kondisi Power & Wiring</label>
-<select id="wiring"><option>Baik</option><option>Kendur</option><option>Putus</option><option>Terbakar</option></select>
-<label>Kondisi Konektor Video</label>
-<select id="konektor"><option>Baik</option><option>Kendur</option><option>Kotor</option><option>Rusak</option></select>
-<label>Kondisi SD Card</label>
-<select id="sd"><option>Terbaca</option><option>Tidak Terbaca</option></select>
-<label>Audio / Two Way</label>
-<select id="audio"><option>Jelas</option><option>Tidak Jelas</option><option>Tidak Berfungsi</option></select>
+<label>Power & Wiring</label><select id="wiring"><option>Baik</option><option>Kendur</option><option>Putus</option><option>Terbakar</option></select>
+<label>Konektor Video</label><select id="konektor"><option>Baik</option><option>Kendur</option><option>Kotor</option><option>Rusak</option></select>
+<label>SD Card</label><select id="sd"><option>Terbaca</option><option>Tidak Terbaca</option></select>
+<label>Audio / Two Way</label><select id="audio"><option>Jelas</option><option>Tidak Jelas</option><option>Tidak Berfungsi</option></select>
 </div>
 
-<div class="section">
-<h3>5. TEMUAN & TINDAKAN</h3>
-<label>Temuan di Lapangan</label>
-<textarea id="temuan" placeholder="Contoh: Streaming No Video, Device Error..."></textarea>
-<label>Tindakan</label>
-<select id="tindakan"><option>Cek Saja</option><option>Perbaikan Wiring</option><option>Ganti Kamera</option><option>Replace Device</option><option>Monitoring</option></select>
-
-<label>Foto Bukti Tindakan / Dokumentasi (Wajib Minimal 10 Foto) *</label>
+<div class="sec">
+<h3>5. TEMUAN, TINDAKAN & FOTO (MIN. 10)</h3>
+<label>Temuan Lapangan</label><textarea id="temuan" placeholder="Contoh: Streaming No Video..."></textarea>
+<label>Tindakan</label><select id="tindakan"><option>Cek Saja</option><option>Perbaikan Wiring</option><option>Ganti Kamera</option><option>Replace Device</option><option>Monitoring</option></select>
+<label>Dokumentasi Foto (Wajib Minimal 10 Foto) *</label>
 <div class="grid no-print">
-  <button type="button" class="btn-foto btn-kamera" onclick="document.getElementById('inputKamera').click()">📷 Foto Langsung</button>
-  <button type="button" class="btn-foto btn-galeri" onclick="document.getElementById('inputGaleri').click()">🖼️ Pilih dari Galeri</button>
+<button type="button" class="b-ft b-cam" onclick="document.getElementById('inCam').click()">📷 Foto Langsung</button>
+<button type="button" class="b-ft b-gal" onclick="document.getElementById('inGal').click()">🖼️ Galeri</button>
 </div>
-<input type="file" id="inputKamera" accept="image/*" capture="environment" style="display:none" onchange="tambahFoto(event, 'Kamera')">
-<input type="file" id="inputGaleri" accept="image/*" multiple style="display:none" onchange="tambahFoto(event, 'Galeri')">
-
-<div id="statusJumlahFoto" class="badge-foto badge-kurang">⚠️ Terkumpul: 0 / Minimal 10 Foto</div>
-<div id="previewContainer" class="preview-grid"></div>
-<div class="note"><b>Tinjau Ulang Foto:</b> Ketuk gambar mana saja untuk memperbesar. Anda juga bisa mengedit teks keterangan di bawah masing-masing foto sebelum dikirim.</div>
-
-<label>Hasil Akhir</label>
-<select id="hasil"><option>Normal</option><option>Belum Normal</option><option>Monitoring 3x24 Jam</option></select>
-<label>Catatan Tambahan</label>
-<textarea id="catatan" placeholder="Catatan lain..."></textarea>
+<input type="file" id="inCam" accept="image/*" capture="environment" hidden onchange="addFoto(event)">
+<input type="file" id="inGal" accept="image/*" multiple hidden onchange="addFoto(event)">
+<div id="bdgFoto" class="bdg bdg-no">⚠️ Terkumpul: 0 / Minimal 10 Foto</div>
+<div id="pGrid" class="p-grid"></div>
+<label>Hasil Akhir</label><select id="hasil"><option>Normal</option><option>Belum Normal</option><option>Monitoring 3x24 Jam</option></select>
+<label>Catatan</label><textarea id="catatan"></textarea>
 </div>
 
-<div class="section">
-<h3>6. PENGESAHAN TEKNISI</h3>
-<label>Tanda Tangan Teknisi (Goreskan di kotak di bawah) *</label>
-<div class="sig-wrap">
-  <canvas id="sigCanvas"></canvas>
-</div>
-<button type="button" class="btn-small no-print" onclick="hapusTTD()">🗑️ Hapus / Ulangi Tanda Tangan</button>
+<div class="sec">
+<h3>6. TANDA TANGAN TEKNISI *</h3>
+<div class="sig-wrap"><canvas id="sig"></canvas></div>
+<button type="button" class="b-sm no-print" onclick="clearSig()">🗑️ Hapus Tanda Tangan</button>
 </div>
 
-<button type="submit" id="btnSubmit" class="btn btn-wa">📱 UPLOAD FOTO, SIMPAN SHEETS & KIRIM WA</button>
-<button type="button" id="btnExcel" class="btn btn-excel" onclick="downloadExcel()">📊 DOWNLOAD FILE EXCEL (.XLSX)</button>
-<button type="button" class="btn btn-print" onclick="window.print()">🖨️ PRINT / SIMPAN PDF</button>
-<button type="reset" class="btn btn-reset" onclick="resetSemua()">Reset Form</button>
+<div class="sec no-print">
+<h3>7. KIRIM & EKSPOR</h3>
+<label>No. WA Admin/PIC Tujuan (Opsional)</label>
+<input type="tel" id="noTujuan" placeholder="6281234567890">
+<button type="submit" id="btnKirim" class="btn b-wa">📱 SIMPAN KE GOOGLE SHEETS & KIRIM WA</button>
+<button type="button" class="btn b-xl" onclick="unduhExcel()">📊 DOWNLOAD EXCEL (.XLSX)</button>
+<button type="button" class="btn b-pr" onclick="window.print()">🖨️ PRINT / SIMPAN PDF</button>
+<button type="button" id="btnTes" class="btn b-ts" onclick="tesSheets()">🧪 TES KONEKSI GOOGLE SHEETS</button>
+<button type="button" class="btn b-rs" onclick="resetForm()">Reset Form</button>
 </div>
+
 </form>
-<div class="footer">Patra Logistik - Inspeksi Dashcam & GPS - 2026</div>
+<div class="ft">Patra Logistik - Inspeksi Dashcam & GPS - 2026</div>
 </div>
+
+<div id="mZoom" class="modal" onclick="this.style.display='none'">
+<img id="zImg" src=""><p id="zKet"></p><button type="button">Tutup</button>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyiPnDZ079SzuRtYr6VLadP1RHNgwDciWLSvQQT4ZRatcNqb_Avw8v4KsA3ZRbEaJBI/exec";
+const MIN_FOTO = 10;
+const KEY = "patra_draft_final";
+let fotos = [];
+
+const ids = ['tanggal','supply','nopol','tiket','teknisi','driver','device','sn','streaming','gps','sinyal','ch1','ch2','ch3','ch4','wiring','konektor','sd','audio','temuan','tindakan','hasil','catatan','noTujuan'];
+function saveD(){ let d={}; ids.forEach(i=>d[i]=document.getElementById(i).value); localStorage.setItem(KEY,JSON.stringify(d)); }
+function loadD(){
+  try{ let d=JSON.parse(localStorage.getItem(KEY)||'{}'); ids.forEach(i=>{if(d[i])document.getElementById(i).value=d[i];}); }catch(e){}
+  if(!document.getElementById('tanggal').value) document.getElementById('tanggal').valueAsDate=new Date();
+}
+ids.forEach(i=>{ let e=document.getElementById(i); e.addEventListener('input',saveD); e.addEventListener('change',saveD); });
+
+function updBdg(){
