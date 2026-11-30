@@ -280,12 +280,12 @@ async function kirimData(ev){
   if(!signed){ alert('Tanda tangan teknisi wajib diisi.'); return; }
   if(!gasSiap()){ alert('GAS_URL belum diisi di index.html.'); return; }
   const d=ambilData(), b=$('btnKirim');
-  b.disabled=true; b.textContent='Menyimpan... mohon tunggu';
+  b.disabled=true; b.textContent='Membuat PDF & menyimpan... (bisa 20-60 detik)';
   try{
     const r=await postGAS({...d,fotos:fotos,ttd:cv.toDataURL('image/png')});
     if(!r.ok) throw new Error(r.msg||'Gagal menyimpan');
     alert('✅ Data berhasil disimpan ke Google Sheets.');
-    const url='https://wa.me/'+noWA(d.noTujuan)+'?text='+encodeURIComponent(teksWA(d)+(r.folder?'\n\nFoto: '+r.folder:''));
+    const url='https://wa.me/'+noWA(d.noTujuan)+'?text='+encodeURIComponent(teksWA(d)+(r.pdf?'\n\nPDF Foto: '+r.pdf:''));
     if(!window.open(url,'_blank')) location.href=url;
   }catch(e){
     alert('❌ Gagal menyimpan: '+e.message);
