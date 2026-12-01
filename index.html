@@ -70,7 +70,14 @@ canvas#sig{width:100%;height:100%;display:block;touch-action:none;cursor:crossha
 <div><label>No. Tiket</label><input type="text" id="tiket" placeholder="106452"></div>
 </div>
 <div class="grid">
-<div><label>Nama Teknisi *</label><input type="text" id="teknisi" required></div>
+<div><label>Nama Teknisi *</label>
+<input type="text" id="teknisi" list="listTeknisi" placeholder="Pilih / ketik nama" autocomplete="off" required>
+<datalist id="listTeknisi">
+<option value="Akhmad Maulana Ischaq">
+<option value="Egy Risdianto">
+<option value="M Fajar Fadila Romadon">
+<option value="Yuni Atmoko Tri Kuncoro">
+</datalist></div>
 <div><label>Nama Driver</label><input type="text" id="driver"></div>
 </div>
 <label>Tipe Device *</label>
